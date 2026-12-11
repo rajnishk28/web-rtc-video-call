@@ -129,10 +129,15 @@ export const useVideoCall = () => {
   }, [])
 
   const joinRoom = useCallback(
-    async (rawRoomId) => {
+    async (rawRoomId, password = '') => {
       const nextRoomId = rawRoomId.trim()
       if (!nextRoomId) {
         setError('Enter a room name to start a call.')
+        setStatus('error')
+        return
+      }
+      if (password.length < 4) {
+        setError('Enter a room password (at least 4 characters).')
         setStatus('error')
         return
       }
@@ -285,6 +290,12 @@ export const useVideoCall = () => {
           }
         })
 
+        socket.on('join-error', ({ message } = {}) => {
+          setError(message || 'Could not join that room.')
+          setStatus('error')
+          teardown()
+        })
+
         socket.on('room-full', () => {
           setError('That room already has two people.')
           setStatus('error')
@@ -314,7 +325,7 @@ export const useVideoCall = () => {
           teardown()
         })
 
-        socket.emit('create-or-join', nextRoomId)
+        socket.emit('create-or-join', { roomId: nextRoomId, password })
       } catch (err) {
         const message =
           err instanceof ApiError

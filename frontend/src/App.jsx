@@ -5,7 +5,8 @@ import { useVideoCall } from './hooks/useVideoCall'
 
 function App() {
   const call = useVideoCall()
-  const [roomInput, setRoomInput] = useState('studio-1')
+  const [roomInput, setRoomInput] = useState('')
+  const [passwordInput, setPasswordInput] = useState('')
   const inCall = ['connecting', 'waiting', 'connected'].includes(call.status)
 
   if (!inCall) {
@@ -15,7 +16,9 @@ function App() {
         error={call.error}
         roomInput={roomInput}
         onRoomInputChange={setRoomInput}
-        onJoin={() => void call.joinRoom(roomInput)}
+        passwordInput={passwordInput}
+        onPasswordInputChange={setPasswordInput}
+        onJoin={() => void call.joinRoom(roomInput, passwordInput)}
       />
     )
   }

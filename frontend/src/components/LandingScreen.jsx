@@ -1,4 +1,7 @@
-import { Camera, ArrowRight, Sparkles, Shield, Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { Camera, ArrowRight, Sparkles, Shield, Loader2, Lock, Eye, EyeOff } from 'lucide-react'
+
+const MIN_PASSWORD_LENGTH = 4
 
 const statusCopy = {
   idle: 'Ready when you are',
@@ -13,14 +16,19 @@ export function LandingScreen({
   error,
   roomInput = '',
   onRoomInputChange,
+  passwordInput = '',
+  onPasswordInputChange,
   onJoin,
 }) {
+  const [showPassword, setShowPassword] = useState(false)
   const isError = Boolean(error) || status === 'error'
   const isBusy = status === 'connecting'
+  const passwordTooShort = passwordInput.length < MIN_PASSWORD_LENGTH
+  const canSubmit = Boolean(roomInput?.trim()) && !passwordTooShort && !isBusy
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    if (!roomInput?.trim() || isBusy) return
+    if (!canSubmit) return
     onJoin()
   }
 
@@ -94,15 +102,15 @@ export function LandingScreen({
 
         {/* Subtitle */}
         <p className="mb-10 max-w-md text-balance text-sm leading-relaxed text-slate-400 sm:max-w-lg sm:text-base">
-          Start an encrypted call with a room name and share it with one other
-          person. Join seamlessly from your laptop or phone.
+          Pick a room name and password, then share both with one other
+          person. Only someone with the same name and password can join.
         </p>
 
         {/* Elevated Command-Bar Style Form */}
         <div className="w-full max-w-md sm:max-w-lg">
           <form
             onSubmit={handleSubmit}
-            className="group relative flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#101622]/90 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-white/[0.04] backdrop-blur-xl transition-all focus-within:border-[#6d8cff]/50 focus-within:ring-[#6d8cff]/20 sm:flex-row sm:items-center"
+            className="group relative flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#101622]/90 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-white/[0.04] backdrop-blur-xl transition-all focus-within:border-[#6d8cff]/50 focus-within:ring-[#6d8cff]/20"
           >
             <label htmlFor="room" className="sr-only">
               Room name
@@ -117,7 +125,8 @@ export function LandingScreen({
                 onChange={(event) => onRoomInputChange?.(event.target.value)}
                 disabled={isBusy}
                 className="w-full min-w-0 bg-transparent py-3 pl-3.5 pr-20 text-sm text-white outline-none placeholder:text-slate-500 disabled:opacity-50 sm:text-base"
-                placeholder="Enter a room name…"
+                placeholder="Room name"
+                maxLength={64}
                 autoComplete="off"
                 spellCheck="false"
               />
@@ -133,9 +142,40 @@ export function LandingScreen({
               </button>
             </div>
 
+            <div className="h-px bg-white/[0.06]" aria-hidden="true" />
+
+            <label htmlFor="room-password" className="sr-only">
+              Room password
+            </label>
+            <div className="relative flex flex-1 items-center">
+              <Lock aria-hidden="true" className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-500" />
+              <input
+                id="room-password"
+                name="room-password"
+                type={showPassword ? 'text' : 'password'}
+                value={passwordInput}
+                onChange={(event) => onPasswordInputChange?.(event.target.value)}
+                disabled={isBusy}
+                className="w-full min-w-0 bg-transparent py-3 pl-10 pr-12 text-sm text-white outline-none placeholder:text-slate-500 disabled:opacity-50 sm:text-base"
+                placeholder="Room password (min 4 characters)"
+                minLength={MIN_PASSWORD_LENGTH}
+                maxLength={128}
+                autoComplete="off"
+                spellCheck="false"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2 inline-flex items-center rounded-lg p-1.5 text-slate-400 transition hover:bg-white/[0.07] hover:text-white"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+
             <button
               type="submit"
-              disabled={!roomInput?.trim() || isBusy}
+              disabled={!canSubmit}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#456ff6] px-5 py-3 text-sm font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.2)] transition hover:bg-[#567df8] active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-[#6d8cff] disabled:cursor-not-allowed disabled:opacity-50 sm:py-3"
             >
               {isBusy ? (
@@ -158,6 +198,10 @@ export function LandingScreen({
               <Shield className="h-3.5 w-3.5 text-slate-400" />
               No account needed
             </span>
+            <span aria-hidden="true" className="text-slate-700">
+              •
+            </span>
+            <span>First to join sets the password</span>
             <span aria-hidden="true" className="text-slate-700">
               •
             </span>
